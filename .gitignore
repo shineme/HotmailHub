@@ -1,0 +1,15 @@
+/data/
+/dist/
+.env
+*.db
+*.db-shm
+*.db-wal
+*.log
+setup.token
+web/node_modules/
+/web/dist/
+web/*.tsbuildinfo
+/hotmailhub.exe
+/hotmailhub
+.DS_Store
+Thumbs.db

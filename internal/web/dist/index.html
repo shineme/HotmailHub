@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HotmailHub — Graph 令牌邮箱批量调度中枢</title>
+    <script>
+      (function () {
+        try {
+          var mode = localStorage.getItem('hotmailhub_theme_mode') || 'auto';
+          var h = new Date().getHours();
+          var resolved = mode === 'auto' ? (h >= 6 && h < 19 ? 'light' : 'dark') : mode;
+          if (resolved !== 'light' && resolved !== 'dark') resolved = 'dark';
+          document.documentElement.dataset.theme = resolved;
+          document.documentElement.classList.toggle('dark', resolved === 'dark');
+        } catch (e) {
+          document.documentElement.dataset.theme = 'dark';
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" crossorigin src="/assets/index-CMfbuGsF.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-Co1yKLkC.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
