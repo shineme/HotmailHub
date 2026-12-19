@@ -79,15 +79,41 @@ func IsPermanentHotmailError(errMsg string) bool {
 	if lower == "" {
 		return false
 	}
+	// Strip Microsoft diagnostic suffixes (Trace ID / Correlation ID / Timestamp)
+	// so random hex substrings like "429" inside UUIDs never masquerade as HTTP 429.
+	for _, marker := range []string{"trace id:", "correlation id:", "timestamp:"} {
+		if idx := strings.Index(lower, marker); idx >= 0 {
+			lower = strings.TrimSpace(lower[:idx])
+		}
+	}
+	// Explicit permanent OAuth2 / AAD error codes take highest precedence.
+	for _, explicitPerm := range []string{
+		"invalid_grant",
+		"interaction_required",
+		"invalid_client",
+		"unauthorized_client",
+		"aadsts70000",
+		"aadsts50076",
+		"aadsts50126",
+		"aadsts50055",
+	} {
+		if strings.Contains(lower, explicitPerm) {
+			return true
+		}
+	}
 	for _, transient := range []string{
-		"429",
+		"http 429",
+		"status 429",
+		"429 too many requests",
 		"too many requests",
 		"rate limit",
 		"throttl",
 		"http 502",
 		"http 503",
 		"http 504",
-		"eof",
+		"unexpected eof",
+		": eof",
+		" eof",
 		"timeout",
 		"connection reset",
 		"broken pipe",
@@ -101,15 +127,7 @@ func IsPermanentHotmailError(errMsg string) bool {
 		}
 	}
 	for _, perm := range []string{
-		"invalid_grant",
 		"unauthorized",
-		"interaction_required",
-		"invalid_client",
-		"unauthorized_client",
-		"aadsts70000",
-		"aadsts50076",
-		"aadsts50126",
-		"aadsts50055",
 		"微软令牌刷新失败",
 		"graph 返回 http 400",
 		"graph 返回 http 401",
@@ -1085,6 +1103,7 @@ func (e *Engine) ProbeAccount(ctx context.Context, email, mode, probeRecipient s
 
 	_, updatedAcc, err := e.EnsureAccessToken(ctx, acc, true, overrideProxyID, forceProxyMode)
 	if err != nil {
+		e.st.TouchAccountChecked(acc.Email)
 		st := store.StatusAvailable
 		if updatedAcc != nil {
 			st = updatedAcc.Status

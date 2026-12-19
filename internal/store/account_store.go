@@ -432,6 +432,15 @@ func (s *Store) UpdateAccountTokensAndHealth(email, newRT, accessToken, expiresA
 	return err
 }
 
+func (s *Store) TouchAccountChecked(email string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	_, _ = s.db.Exec(
+		`UPDATE accounts SET last_checked_at = ? WHERE email = ?`,
+		NowISO(), strings.ToLower(strings.TrimSpace(email)),
+	)
+}
+
 func (s *Store) UpdateAccountSendStatus(email, sendVerifyStatus, lastSendError string) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()

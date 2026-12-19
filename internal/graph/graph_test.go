@@ -141,6 +141,12 @@ func TestErrorClassificationAndProxyNormalization(t *testing.T) {
 	if !graph.IsPermanentHotmailError("微软令牌刷新失败 (HTTP 400): invalid_grant") {
 		t.Fatalf("invalid_grant should be permanent")
 	}
+	if !graph.IsPermanentHotmailError("微软令牌刷新失败 (HTTP 400): AADSTS70000: The user could not be authenticated as the grant is expired. The user must sign in again. Trace ID: 1065b71b-fbf3-429f-86ac-7573aea90a00 Correlation ID: 201ed075-2090-4412-bed0-49383ddaf9bc Timestamp: 2026-12-18 16:25:07Z") {
+		t.Fatalf("AADSTS70000 with '429' inside Trace ID UUID must be permanent")
+	}
+	if graph.IsPermanentHotmailError("微软令牌刷新失败 (HTTP 429): Too Many Requests") {
+		t.Fatalf("HTTP 429 refresh error should be transient")
+	}
 
 	u, err := proxy.NormalizeProxyURL("1.2.3.4:1080:user-region-Rand-sid-old123-t-1:pass123")
 	if err != nil || u.Scheme != "socks5" {
